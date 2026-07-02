@@ -1,0 +1,59 @@
+# ============================================================
+# Mail-Blast — .gitignore
+# ============================================================
+
+# Environment / Secrets
+.env
+*.env.local
+*.env.production
+
+# Maven
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Spring Boot
+backend/HELP.md
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# Node / React (frontend)
+frontend/node_modules/
+frontend/dist/
+frontend/.next/
+frontend/build/
+frontend/.vite/
+
+# Docker
+docker-compose.override.yml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Test results
+*.xml
+!pom.xml
+
+# Coverage
+.jacoco/
+coverage/

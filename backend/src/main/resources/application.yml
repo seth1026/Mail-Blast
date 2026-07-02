@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: mail-blast
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Mail-Blast
+    version: 1.0.0
+    description: Production-grade SaaS email outreach platform
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%X{correlationId:-no-corr-id}] [%thread] %-5level %logger{36} - %msg%n"
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  jwt:
+    secret: ${APP_SECRET_KEY:fallback-dev-secret-key-that-is-at-least-32-chars!}
+  encryption:
+    key: ${APP_ENCRYPTION_KEY:fallback-encryption-key-32chars!!!}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:your-google-client-id}
+  gmail:
+    client-id: ${GMAIL_CLIENT_ID:your-gmail-client-id}
+    client-secret: ${GMAIL_CLIENT_SECRET:your-gmail-secret}
+    redirect-uri: ${GMAIL_REDIRECT_URI:http://localhost:8080/api/v1/gmail/callback}
