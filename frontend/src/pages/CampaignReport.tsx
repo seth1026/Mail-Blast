@@ -50,7 +50,7 @@ export const CampaignReport: React.FC = () => {
 
   const recipients = recipientsPage.content;
   const totalRecipients = recipients.length;
-  const totalSent = recipients.filter(r => r.status === 'SENT' || r.status === 'COMPLETED').length;
+  const totalSent = recipients.filter(r => ['SENT', 'COMPLETED', 'OPENED', 'REPLIED'].includes(r.status)).length;
   const totalOpened = recipients.filter(r => r.openCount > 0).length;
   const totalReplied = recipients.filter(r => r.replied).length;
 

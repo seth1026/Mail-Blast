@@ -17,6 +17,7 @@ public class RecipientDto {
     private String lastName;
     private String company;
     private String role;
+    private String jobDescription;
     private String techStack;
     private Map<String, Object> customFields;
     private OffsetDateTime createdAt;

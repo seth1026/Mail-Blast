@@ -71,6 +71,11 @@ public class RecipientController {
         return ResponseEntity.ok(ApiResponse.success(recipientService.createRecipient(request, user)));
     }
 
+    @PutMapping("/recipients/{id}")
+    public ResponseEntity<ApiResponse<RecipientDto>> updateRecipient(@PathVariable UUID id, @Valid @RequestBody CreateRecipientRequest request, @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(ApiResponse.success(recipientService.updateRecipient(id, request, user)));
+    }
+
     @DeleteMapping("/recipients/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteRecipient(@PathVariable UUID id, @AuthenticationPrincipal User user) {
         recipientService.deleteRecipient(id, user);

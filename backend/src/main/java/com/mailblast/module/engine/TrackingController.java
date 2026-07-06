@@ -66,4 +66,41 @@ public class TrackingController {
 
         return new ResponseEntity<>(PIXEL_BYTES, headers, HttpStatus.OK);
     }
+
+    @GetMapping("/click/{campaignRecipientId}")
+    public ResponseEntity<Void> trackClick(@PathVariable UUID campaignRecipientId, @org.springframework.web.bind.annotation.RequestParam("url") String encodedUrl) {
+        log.info("Link clicked for CampaignRecipient: {}", campaignRecipientId);
+
+        Optional<CampaignRecipient> crOpt = campaignRecipientRepository.findById(campaignRecipientId);
+        
+        if (crOpt.isPresent()) {
+            CampaignRecipient cr = crOpt.get();
+            
+            // Increment open count as click implies open
+            cr.setOpenCount(cr.getOpenCount() + 1);
+            
+            if (cr.getOpenedAt() == null) {
+                cr.setOpenedAt(OffsetDateTime.now());
+            }
+
+            if ("SENT".equals(cr.getStatus())) {
+                cr.setStatus("OPENED");
+            }
+            
+            campaignRecipientRepository.save(cr);
+            log.info("Email clicked for CampaignRecipient: {}", campaignRecipientId);
+        }
+
+        String decodedUrl = "";
+        try {
+            decodedUrl = new String(java.util.Base64.getUrlDecoder().decode(encodedUrl), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            log.error("Failed to decode tracking URL", e);
+            decodedUrl = "http://localhost:5173"; // fallback
+        }
+
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .header(HttpHeaders.LOCATION, decodedUrl)
+                .build();
+    }
 }

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, UserPlus, Search, Upload } from 'lucide-react';
+import { ArrowLeft, UserPlus, Search, Upload, Pencil, Trash2 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import type { PageResponse, Recipient } from '../lib/api';
 
@@ -11,12 +11,14 @@ export const ListDetails: React.FC = () => {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(0);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingRecipientId, setEditingRecipientId] = useState<string | null>(null);
   
   const [newRecipient, setNewRecipient] = useState({
     email: '',
     firstName: '',
     lastName: '',
-    company: ''
+    company: '',
+    jobDescription: ''
   });
 
   const { data: recipientsPage, isLoading } = useQuery({
@@ -34,15 +36,52 @@ export const ListDetails: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['recipients', id] });
       queryClient.invalidateQueries({ queryKey: ['recipientLists'] });
       setIsAddModalOpen(false);
-      setNewRecipient({ email: '', firstName: '', lastName: '', company: '' });
+      setNewRecipient({ email: '', firstName: '', lastName: '', company: '', jobDescription: '' });
+    }
+  });
+
+  const updateRecipientMutation = useMutation({
+    mutationFn: (data: { id: string, recipientData: any }) => apiFetch<Recipient>(`/recipients/${data.id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data.recipientData)
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recipients', id] });
+      setIsAddModalOpen(false);
+      setEditingRecipientId(null);
+      setNewRecipient({ email: '', firstName: '', lastName: '', company: '', jobDescription: '' });
+    }
+  });
+
+  const deleteRecipientMutation = useMutation({
+    mutationFn: (recipientId: string) => apiFetch(`/recipients/${recipientId}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recipients', id] });
+      queryClient.invalidateQueries({ queryKey: ['recipientLists'] });
     }
   });
 
   const handleAddRecipient = (e: React.FormEvent) => {
     e.preventDefault();
     if (newRecipient.email) {
-      addRecipientMutation.mutate(newRecipient);
+      if (editingRecipientId) {
+        updateRecipientMutation.mutate({ id: editingRecipientId, recipientData: newRecipient });
+      } else {
+        addRecipientMutation.mutate(newRecipient);
+      }
     }
+  };
+
+  const openEditModal = (r: Recipient) => {
+    setNewRecipient({
+      email: r.email,
+      firstName: r.firstName || '',
+      lastName: r.lastName || '',
+      company: r.company || '',
+      jobDescription: r.jobDescription || ''
+    });
+    setEditingRecipientId(r.id);
+    setIsAddModalOpen(true);
   };
 
   if (isLoading) return <div style={{ padding: '2rem' }}>Loading recipients...</div>;
@@ -65,7 +104,11 @@ export const ListDetails: React.FC = () => {
           <button className="btn btn-secondary">
             <Upload size={18} /> Import CSV
           </button>
-          <button className="btn btn-primary" onClick={() => setIsAddModalOpen(true)}>
+          <button className="btn btn-primary" onClick={() => {
+            setEditingRecipientId(null);
+            setNewRecipient({ email: '', firstName: '', lastName: '', company: '', jobDescription: '' });
+            setIsAddModalOpen(true);
+          }}>
             <UserPlus size={18} /> Add Recipient
           </button>
         </div>
@@ -89,6 +132,7 @@ export const ListDetails: React.FC = () => {
               <th style={styles.th}>Last Name</th>
               <th style={styles.th}>Company</th>
               <th style={styles.th}>Added On</th>
+              <th style={{ ...styles.th, textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -99,11 +143,31 @@ export const ListDetails: React.FC = () => {
                 <td style={styles.td}>{r.lastName || '-'}</td>
                 <td style={styles.td}>{r.company || '-'}</td>
                 <td style={styles.td}>{new Date(r.createdAt).toLocaleDateString()}</td>
+                <td style={{ ...styles.td, textAlign: 'right', display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                  <button 
+                    onClick={() => openEditModal(r)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)' }}
+                    title="Edit Recipient"
+                  >
+                    <Pencil size={18} />
+                  </button>
+                  <button 
+                    onClick={() => {
+                      if (window.confirm('Are you sure you want to delete this recipient?')) {
+                        deleteRecipientMutation.mutate(r.id);
+                      }
+                    }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-danger)' }}
+                    title="Delete Recipient"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </td>
               </tr>
             ))}
             {recipientsPage?.content.length === 0 && (
               <tr>
-                <td colSpan={5} style={{ textAlign: 'center', padding: '3rem', color: 'var(--color-text-muted)' }}>
+                <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: 'var(--color-text-muted)' }}>
                   No recipients found. Add one or import a CSV.
                 </td>
               </tr>
@@ -135,7 +199,7 @@ export const ListDetails: React.FC = () => {
       {isAddModalOpen && (
         <div style={styles.modalOverlay}>
           <div className="card" style={styles.modal}>
-            <h2 style={{ marginBottom: '1.5rem', fontSize: '1.25rem' }}>Add Recipient</h2>
+            <h2 style={{ marginBottom: '1.5rem', fontSize: '1.25rem' }}>{editingRecipientId ? 'Edit Recipient' : 'Add Recipient'}</h2>
             <form onSubmit={handleAddRecipient}>
               <div className="input-group">
                 <label>Email *</label>
@@ -176,10 +240,23 @@ export const ListDetails: React.FC = () => {
                   onChange={e => setNewRecipient({...newRecipient, company: e.target.value})}
                 />
               </div>
+              <div className="input-group">
+                <label>Job Description (Optional)</label>
+                <textarea 
+                  className="input" 
+                  style={{ minHeight: '80px', padding: '0.5rem' }}
+                  placeholder="Paste the target job description here..."
+                  value={newRecipient.jobDescription}
+                  onChange={e => setNewRecipient({...newRecipient, jobDescription: e.target.value})}
+                />
+              </div>
               <div style={styles.modalActions}>
-                <button type="button" className="btn btn-secondary" onClick={() => setIsAddModalOpen(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary" disabled={addRecipientMutation.isPending}>
-                  {addRecipientMutation.isPending ? 'Adding...' : 'Add Recipient'}
+                <button type="button" className="btn btn-secondary" onClick={() => {
+                  setIsAddModalOpen(false);
+                  setEditingRecipientId(null);
+                }}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={addRecipientMutation.isPending || updateRecipientMutation.isPending}>
+                  {addRecipientMutation.isPending || updateRecipientMutation.isPending ? 'Saving...' : (editingRecipientId ? 'Save Changes' : 'Add Recipient')}
                 </button>
               </div>
             </form>

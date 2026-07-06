@@ -18,4 +18,5 @@ public class UpdateTemplateRequest {
     private String aiPrompt;
     
     private String resumeContext;
+    private String signature;
 }

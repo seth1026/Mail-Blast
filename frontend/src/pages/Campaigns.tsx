@@ -22,14 +22,7 @@ export const Campaigns: React.FC = () => {
     onError: (err: any) => alert(`Failed to delete: ${err.message}`)
   });
 
-  const renameMutation = useMutation({
-    mutationFn: ({ id, name }: { id: string, name: string }) => apiFetch(`/campaigns/${id}`, { 
-      method: 'PUT',
-      body: JSON.stringify({ name })
-    }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['campaigns'] }),
-    onError: (err: any) => alert(`Failed to rename: ${err.message}`)
-  });
+
 
   if (isLoading) {
     return <div style={{ padding: '2rem' }}>Loading campaigns...</div>;
@@ -83,14 +76,9 @@ export const Campaigns: React.FC = () => {
                 </div>
                 {(campaign.status === 'DRAFT' || campaign.status === 'PAUSED') && (
                   <button 
-                    onClick={() => {
-                      const newName = window.prompt('Enter new campaign name:', campaign.name);
-                      if (newName && newName.trim() !== '' && newName !== campaign.name) {
-                        renameMutation.mutate({ id: campaign.id, name: newName.trim() });
-                      }
-                    }}
+                    onClick={() => navigate(`/campaigns/${campaign.id}/edit`)}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center' }}
-                    title="Rename Campaign"
+                    title="Edit Campaign Details"
                   >
                     <Pencil size={18} />
                   </button>

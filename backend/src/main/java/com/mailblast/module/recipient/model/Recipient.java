@@ -57,4 +57,6 @@ public class Recipient {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
+    @Column(name = "job_description", columnDefinition = "TEXT")
+    private String jobDescription;
 }

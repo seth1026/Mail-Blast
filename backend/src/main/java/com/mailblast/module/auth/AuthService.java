@@ -82,20 +82,16 @@ public class AuthService {
     }
 
     private User createNewUser(String email, String name, String avatarUrl) {
-        // Simple heuristic for org slug based on domain or email prefix
-        String domain = email.substring(email.indexOf("@") + 1);
-        String baseSlug = domain.equals("gmail.com") ? email.split("@")[0] : domain;
-        final String finalSlug = baseSlug.replaceAll("[^a-zA-Z0-9-]", "-").toLowerCase();
+        // Create a unique organization for every new user
+        String safeName = (name != null && !name.isBlank()) ? name : email.split("@")[0];
+        String finalSlug = safeName.replaceAll("[^a-zA-Z0-9-]", "-").toLowerCase();
 
-        // Check if org with this slug exists
-        Optional<Organization> existingOrg = organizationRepository.findBySlug(finalSlug);
-        Organization org = existingOrg.orElseGet(() -> {
-            Organization newOrg = Organization.builder()
-                    .name(domain.equals("gmail.com") ? name + "'s Workspace" : domain + " Workspace")
-                    .slug(finalSlug + "-" + UUID.randomUUID().toString().substring(0, 4))
-                    .build();
-            return organizationRepository.save(newOrg);
-        });
+        Organization newOrg = Organization.builder()
+                .name(safeName + "'s Workspace")
+                .slug(finalSlug + "-" + UUID.randomUUID().toString().substring(0, 6))
+                .build();
+        
+        Organization org = organizationRepository.save(newOrg);
 
         return User.builder()
                 .organization(org)

@@ -188,13 +188,36 @@ public class CampaignService {
                     cr.getRecipient()
             );
             
-            String finalPrompt = renderedPrompt.bodyHtml();
-            if (template.getResumeContext() != null && !template.getResumeContext().isBlank()) {
-                finalPrompt += "\n\n--- SENDER'S RESUME / PROFESSIONAL BACKGROUND ---\nPlease extract relevant experience and skills from this resume and weave them into the email to strengthen the pitch:\n" + template.getResumeContext();
-            }
-            
+            String userPromptBase = "You are provided with structured information about the candidate and the opportunity.\n\n" +
+                    "Some fields may be empty.\n\n" +
+                    "Only use the information that is available.\n\n" +
+                    "Never mention that information is missing.\n\n" +
+                    "If a recruiter name is available, address the email personally.\n\n" +
+                    "Otherwise, address the hiring team naturally.\n\n" +
+                    "If a job description is available, tailor the email to it.\n\n" +
+                    "Otherwise, infer the most relevant accomplishments from the resume based on the template instructions.\n\n" +
+                    "If a company name is available, mention it naturally.\n\n" +
+                    "Do not invent information about the company.\n\n" +
+                    "Candidate Resume:\n\n" +
+                    (template.getResumeContext() != null ? template.getResumeContext() : "") + "\n\n" +
+                    "Company Name:\n\n" +
+                    (cr.getRecipient().getCompany() != null ? cr.getRecipient().getCompany() : "") + "\n\n" +
+                    "Recruiter Name (Optional):\n\n" +
+                    (cr.getRecipient().getFirstName() != null ? cr.getRecipient().getFirstName() + " " + cr.getRecipient().getLastName() : "") + "\n\n" +
+                    "Job Title (Optional):\n\n" +
+                    (cr.getRecipient().getRole() != null ? cr.getRecipient().getRole() : "") + "\n\n" +
+                    "Job Description (Optional):\n\n" +
+                    (cr.getRecipient().getJobDescription() != null ? cr.getRecipient().getJobDescription() : "") + "\n\n" +
+                    "Follow the template instructions below.\n\n" +
+                    renderedPrompt.bodyHtml();
+
             // Call Groq API
-            String personalizedBody = groqApiService.generatePersonalizedEmail(finalPrompt);
+            String personalizedBody = groqApiService.generatePersonalizedEmail(userPromptBase);
+            
+            // Append Signature
+            if (template.getSignature() != null && !template.getSignature().isBlank()) {
+                personalizedBody += "<br><br>" + groqApiService.markdownToHtml(template.getSignature());
+            }
             
             // Save to DB
             cr.setPersonalizedBody(personalizedBody);

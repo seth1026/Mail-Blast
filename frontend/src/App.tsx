@@ -2,7 +2,6 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { Login } from './pages/Login';
 import { Dashboard } from './pages/Dashboard';
-import { Placeholder } from './pages/Placeholder';
 import { Lists } from './pages/Lists';
 import { ListDetails } from './pages/ListDetails';
 import { Templates } from './pages/Templates';
@@ -22,6 +21,7 @@ function App() {
           <Route index element={<Dashboard />} />
           <Route path="campaigns" element={<Campaigns />} />
           <Route path="campaigns/new" element={<CampaignCreator />} />
+          <Route path="campaigns/:id/edit" element={<CampaignCreator />} />
           <Route path="campaigns/:id/report" element={<CampaignReport />} />
           <Route path="lists" element={<Lists />} />
           <Route path="lists/:id" element={<ListDetails />} />

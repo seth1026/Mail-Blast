@@ -59,13 +59,40 @@ Complete with **open tracking**, **automatic reply detection**, and a **beautifu
 
 ---
 
-## 🚀 How It Works
+## 🚀 User Guide: How to Use Mail-Blast
 
-1. **Connect Gmail:** Link your Gmail account securely in the Settings tab via Google OAuth2.
-2. **Add Recipients:** Create a list of targets including their Name, Email, Company, and Role.
-3. **Build a Template:** Create an AI-powered template. Write a system prompt and paste your resume for context. 
-4. **Launch Campaign:** Select your template, attach your recipient list, and set a daily sending limit.
-5. **Sit Back & Track:** The backend queues the emails, generates the personalized HTML via AI, sends them out, and tracks all opens and replies on your Campaign Report dashboard.
+Once you have the app running locally, follow these steps to launch your first AI-powered campaign:
+
+### 1. Authenticate & Connect Gmail
+- Navigate to `http://localhost:5173` and sign in using your Google Account.
+- Go to the **Settings** tab.
+- Click **"Connect Gmail Account"** to grant Mail-Blast permission to send emails on your behalf and monitor replies.
+
+### 2. Build Your Target List
+- Go to the **Lists** tab and click **"Create List"** (e.g., "Software Engineering Roles").
+- Click into your new list and click **"Add Recipient"**.
+- Fill in the recipient's details (Email, First Name, Last Name, Company, Role).
+- **Crucial Step:** Paste the exact **Job Description** they are hiring for into the optional Job Description field. The AI will use this to dynamically tailor your email to their specific needs!
+
+### 3. Create an AI Template
+- Go to the **Templates** tab and click **"New Template"**.
+- Provide a clear **Subject Line** (e.g., `Application for {{role}} at {{company}}`).
+- Provide your **Resume Context**. Paste your full plain text or LaTeX resume here.
+- Optionally, add an **Email Signature** that will be appended to the bottom of all generated emails.
+- Save the template.
+
+### 4. Launch Your Campaign
+- Go to the **Campaigns** tab and click **"New Campaign"**.
+- Give it a name, select your **Template**, select your **Recipient List**, and choose the **Gmail Account** you connected earlier.
+- Set a **Daily Sending Limit** to avoid hitting spam filters.
+- Click **"Launch Campaign"**. 
+
+### 5. Review & Track
+- The backend engine will immediately begin processing your recipients.
+- It calls the **Groq API** to generate a highly personalized email cross-referencing your global Resume against the recipient's specific Job Description.
+- Invisible tracking pixels and click-tracking links are injected.
+- The email is dispatched via the Gmail API.
+- Monitor your **Open Rates**, **Click Rates**, and **Reply Rates** directly on the Campaign dashboard!
 
 ---
 
@@ -113,16 +140,34 @@ npm run dev
 
 ---
 
-## 🔐 Environment Variables
+## 🔐 Environment Variables Guide
 
-To run this project, you will need to configure the following environment variables in your `.env` file:
+To run this project, you must copy the `.env.example` file to a new file named `.env` and fill in the required keys.
 
-*   `APP_SECRET_KEY` - 32+ char string for JWT signing
-*   `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` - Postgres credentials
-*   `RABBITMQ_HOST`, `RABBITMQ_PORT` - RabbitMQ connection details
-*   `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` - For App Login
-*   `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` - For sending emails
-*   `GROQ_API_KEY` - For LLaMA 3 email generation
+### Core Application Keys
+*   `APP_SECRET_KEY`: Generate a random 32+ character string. This is used for signing JWT tokens.
+*   `APP_ENCRYPTION_KEY`: Generate an exact 32-character string. This is used for AES-256 encryption in the database.
+
+### Google OAuth & Gmail API Credentials
+To authenticate users and send emails on their behalf, you must create a project in the Google Cloud Console:
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
+2. Create a new Project.
+3. Navigate to **APIs & Services > Library** and enable the **Gmail API**.
+4. Navigate to **OAuth consent screen**, configure it for "External" users, and add the `/auth/gmail.send` and `/auth/gmail.readonly` scopes.
+5. Navigate to **Credentials** and click **Create Credentials > OAuth client ID**.
+6. Choose **Web application**.
+7. Add authorized redirect URIs:
+   - For App Login (Frontend): `http://localhost:5173`
+   - For Gmail OAuth (Backend): `http://localhost:8080/api/v1/gmail/callback`
+8. Copy your **Client ID** and **Client Secret**.
+9. Paste them into your `.env` file under both the `GOOGLE_CLIENT_ID`/`SECRET` variables (for app login) and `GMAIL_CLIENT_ID`/`SECRET` variables (for sending emails). *Note: You can use the exact same Client ID and Secret for both if you configure both redirect URIs on the same credential.*
+
+### Groq API Key
+To power the AI email generation:
+1. Go to the [Groq Console](https://console.groq.com/keys).
+2. Create an account or sign in.
+3. Generate a new API Key.
+4. Paste it into your `.env` file under `GROQ_API_KEY`.
 
 ---
 

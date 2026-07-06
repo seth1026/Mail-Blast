@@ -24,7 +24,8 @@ export const TemplateEditor: React.FC = () => {
     bodyHtml: DEFAULT_HTML,
     useAi: false,
     aiPrompt: 'Write a 3 paragraph cold email for {{company}} for the role of {{role}}...',
-    resumeContext: ''
+    resumeContext: '',
+    signature: ''
   });
 
   const { data: template, isLoading } = useQuery({
@@ -41,7 +42,8 @@ export const TemplateEditor: React.FC = () => {
         bodyHtml: template.bodyHtml || DEFAULT_HTML,
         useAi: template.useAi || false,
         aiPrompt: template.aiPrompt || '',
-        resumeContext: (template as any).resumeContext || ''
+        resumeContext: (template as any).resumeContext || '',
+        signature: (template as any).signature || ''
       });
     }
   }, [template]);
@@ -134,11 +136,11 @@ export const TemplateEditor: React.FC = () => {
               <Code size={16} /> {formData.useAi ? 'AI System Prompt' : 'HTML Editor'}
             </div>
             {formData.useAi ? (
-              <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '1rem', padding: '1.5rem', backgroundColor: '#f8f9fa' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', padding: '1.5rem', backgroundColor: '#f8f9fa', overflowY: 'auto', flex: 1 }}>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <label style={{ fontWeight: 600, marginBottom: '0.5rem', color: 'var(--color-text-main)' }}>AI System Prompt</label>
                   <textarea 
-                    style={{...styles.codeArea, flex: 1, backgroundColor: '#fff', color: '#333', border: '1px solid var(--color-border)', borderRadius: '4px', padding: '1rem'}}
+                    style={{...styles.codeArea, flex: 1, minHeight: '120px', backgroundColor: '#fff', color: '#333', border: '1px solid var(--color-border)', borderRadius: '4px', padding: '1rem'}}
                     placeholder="Write instructions for the AI. You can use variables like {{company}}, {{role}}, {{firstName}}..."
                     value={formData.aiPrompt}
                     onChange={e => setFormData({...formData, aiPrompt: e.target.value})}
@@ -147,10 +149,20 @@ export const TemplateEditor: React.FC = () => {
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <label style={{ fontWeight: 600, marginBottom: '0.5rem', color: 'var(--color-text-main)' }}>Resume / Professional Context (Optional)</label>
                   <textarea 
-                    style={{...styles.codeArea, flex: 1, backgroundColor: '#fff', color: '#333', border: '1px solid var(--color-border)', borderRadius: '4px', padding: '1rem'}}
+                    style={{...styles.codeArea, flex: 1, minHeight: '120px', backgroundColor: '#fff', color: '#333', border: '1px solid var(--color-border)', borderRadius: '4px', padding: '1rem'}}
                     placeholder="Paste your resume (plain text or LaTeX code) or professional background here. The AI will extract relevant skills to strengthen your email."
                     value={formData.resumeContext}
                     onChange={e => setFormData({...formData, resumeContext: e.target.value})}
+                  />
+                </div>
+
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <label style={{ fontWeight: 600, marginBottom: '0.5rem', color: 'var(--color-text-main)' }}>Email Signature</label>
+                  <textarea 
+                    style={{...styles.codeArea, flex: 1, minHeight: '120px', backgroundColor: '#fff', color: '#333', border: '1px solid var(--color-border)', borderRadius: '4px', padding: '1rem'}}
+                    placeholder="Best regards,\nJohn Doe\nhttps://linkedin.com/in/johndoe"
+                    value={formData.signature}
+                    onChange={e => setFormData({...formData, signature: e.target.value})}
                   />
                 </div>
               </div>

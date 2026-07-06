@@ -68,4 +68,8 @@ public class Template {
 
     @Column(name = "resume_context", columnDefinition = "TEXT")
     private String resumeContext;
+
+    @Column(name = "signature", columnDefinition = "TEXT")
+    private String signature;
+
 }

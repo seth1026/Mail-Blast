@@ -45,6 +45,7 @@ public class TemplateService {
                 .useAi(request.isUseAi())
                 .aiPrompt(request.getAiPrompt())
                 .resumeContext(request.getResumeContext())
+                .signature(request.getSignature())
                 .version(1)
                 .build();
 
@@ -68,6 +69,9 @@ public class TemplateService {
         }
         if (request.getResumeContext() != null) {
             template.setResumeContext(request.getResumeContext());
+        }
+        if (request.getSignature() != null) {
+            template.setSignature(request.getSignature());
         }
         template.setVersion(template.getVersion() + 1);
 
@@ -100,6 +104,7 @@ public class TemplateService {
                 .createdAt(template.getCreatedAt())
                 .updatedAt(template.getUpdatedAt())
                 .resumeContext(template.getResumeContext())
+                .signature(template.getSignature())
                 .build();
     }
 }

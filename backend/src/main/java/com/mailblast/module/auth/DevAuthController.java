@@ -29,25 +29,19 @@ public class DevAuthController {
     public ResponseEntity<?> devLogin(@RequestParam(defaultValue = "test@example.com") String email) {
         log.warn("DEV LOGIN triggered for email: {}", email);
 
-        String domain = email.substring(email.indexOf("@") + 1);
-
-        // Find or create organization
-        Optional<Organization> orgOpt = organizationRepository.findBySlug(domain);
-        Organization org;
-        if (orgOpt.isEmpty()) {
-            org = Organization.builder()
-                    .name(domain.split("\\.")[0] + " Workspace")
-                    .slug(domain)
-                    .build();
-            org = organizationRepository.save(org);
-        } else {
-            org = orgOpt.get();
-        }
-
-        // Find or create user
+        // Check if user exists
         Optional<User> userOpt = userRepository.findByEmail(email);
         User user;
         if (userOpt.isEmpty()) {
+            // Create a unique organization for this user
+            String safeName = email.split("@")[0];
+            String finalSlug = safeName.replaceAll("[^a-zA-Z0-9-]", "-").toLowerCase();
+            Organization newOrg = Organization.builder()
+                    .name(safeName + "'s Workspace")
+                    .slug(finalSlug + "-" + UUID.randomUUID().toString().substring(0, 6))
+                    .build();
+            Organization org = organizationRepository.save(newOrg);
+
             user = User.builder()
                     .email(email)
                     .name("Dev User")

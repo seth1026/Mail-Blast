@@ -1,22 +1,24 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Send, Terminal } from 'lucide-react';
+import { Send } from 'lucide-react';
+import { GoogleLogin } from '@react-oauth/google';
 import { apiFetch, setAuthToken } from '../lib/api';
 
 export const Login: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleDevLogin = async () => {
+  const handleGoogleSuccess = async (credentialResponse: any) => {
     try {
       setLoading(true);
-      const data = await apiFetch<{ token: string }>('/dev/login?email=test@example.com', {
-        method: 'POST'
+      const data = await apiFetch<{ accessToken: string }>('/auth/google', {
+        method: 'POST',
+        body: JSON.stringify({ token: credentialResponse.credential })
       });
-      setAuthToken(data.token);
+      setAuthToken(data.accessToken);
       navigate('/');
-    } catch (err) {
-      alert('Failed to login. Is the backend running?');
+    } catch (err: any) {
+      alert(`Login failed: ${err.message}`);
     } finally {
       setLoading(false);
     }
@@ -34,15 +36,20 @@ export const Login: React.FC = () => {
         </div>
 
         <div style={styles.actions}>
-          <button 
-            className="btn btn-primary" 
-            style={styles.btnFull}
-            onClick={handleDevLogin}
-            disabled={loading}
-          >
-            <Terminal size={18} />
-            {loading ? 'Authenticating...' : 'Login as Dev User'}
-          </button>
+          <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+            {loading ? (
+              <div style={{ padding: '0.75rem', color: 'var(--color-text-muted)' }}>Authenticating...</div>
+            ) : (
+              <GoogleLogin
+                onSuccess={handleGoogleSuccess}
+                onError={() => alert('Google Login Failed')}
+                theme="outline"
+                size="large"
+                shape="rectangular"
+                width="300"
+              />
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -35,9 +35,10 @@ export interface Recipient {
   email: string;
   firstName: string;
   lastName: string;
-  company: string;
-  role: string;
-  techStack: string;
+  company?: string;
+  role?: string;
+  jobDescription?: string;
+  techStack?: string;
   createdAt: string;
 }
 
@@ -48,6 +49,8 @@ export interface Template {
   bodyHtml: string;
   useAi?: boolean;
   aiPrompt?: string;
+  resumeContext?: string;
+  signature?: string;
   version: number;
   active: boolean;
 }

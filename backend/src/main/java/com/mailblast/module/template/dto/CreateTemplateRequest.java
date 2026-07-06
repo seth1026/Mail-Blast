@@ -18,4 +18,6 @@ public class CreateTemplateRequest {
     private String aiPrompt;
     
     private String resumeContext;
+
+    private String signature;
 }

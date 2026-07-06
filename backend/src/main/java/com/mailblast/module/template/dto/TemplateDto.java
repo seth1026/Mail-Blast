@@ -15,9 +15,10 @@ public class TemplateDto {
     private String bodyHtml;
     private boolean useAi;
     private String aiPrompt;
+    private String resumeContext;
+    private String signature;
     private int version;
     private boolean isActive;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
-    private String resumeContext;
 }

@@ -8,6 +8,12 @@ import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
+import java.util.Base64;
+import java.nio.charset.StandardCharsets;
 
 @Service
 @Slf4j
@@ -45,10 +51,26 @@ public class TemplateRenderingService {
     public RenderedEmail renderWithTracking(Template template, Recipient recipient, java.util.UUID campaignRecipientId, String backendUrl) {
         RenderedEmail email = render(template, recipient);
         
+        // 1. Rewrite all links for click tracking
+        Document doc = Jsoup.parse(email.bodyHtml());
+        Elements links = doc.select("a[href]");
+        for (Element link : links) {
+            String originalUrl = link.attr("href");
+            
+            // Avoid rewriting 'mailto:' or internal anchor links
+            if (originalUrl.startsWith("http")) {
+                String encodedUrl = Base64.getUrlEncoder().encodeToString(originalUrl.getBytes(StandardCharsets.UTF_8));
+                String trackingClickUrl = backendUrl + "/api/v1/track/click/" + campaignRecipientId + "?url=" + encodedUrl;
+                link.attr("href", trackingClickUrl);
+            }
+        }
+        String rewrittenBody = doc.body().html();
+        
+        // 2. Add invisible pixel for open tracking
         String trackingPixelUrl = backendUrl + "/api/v1/track/open/" + campaignRecipientId;
         String trackingImgTag = "<img src=\"" + trackingPixelUrl + "\" width=\"1\" height=\"1\" alt=\"\" />";
         
-        String bodyWithTracking = email.bodyHtml() + trackingImgTag;
+        String bodyWithTracking = rewrittenBody + trackingImgTag;
         return new RenderedEmail(email.subject(), bodyWithTracking);
     }
 

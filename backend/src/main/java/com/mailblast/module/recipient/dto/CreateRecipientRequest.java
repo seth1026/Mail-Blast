@@ -20,5 +20,6 @@ public class CreateRecipientRequest {
     private String company;
     private String role;
     private String techStack;
+    private String jobDescription;
     private Map<String, Object> customFields;
 }

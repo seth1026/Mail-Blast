@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Rocket } from 'lucide-react';
 import { apiFetch } from '../lib/api';
@@ -17,6 +17,9 @@ export const CampaignCreator: React.FC = () => {
     dailyLimit: 50
   });
 
+  const { id } = useParams();
+  const isEditMode = !!id;
+
   const { data: templates } = useQuery({
     queryKey: ['templates'],
     queryFn: () => apiFetch<Template[]>('/templates')
@@ -27,11 +30,37 @@ export const CampaignCreator: React.FC = () => {
     queryFn: () => apiFetch<RecipientList[]>('/lists')
   });
 
-  const createMutation = useMutation({
-    mutationFn: (data: typeof formData) => apiFetch<Campaign>('/campaigns', {
-      method: 'POST',
-      body: JSON.stringify(data)
-    }),
+  const { data: existingCampaign } = useQuery({
+    queryKey: ['campaign', id],
+    queryFn: () => apiFetch<Campaign>(`/campaigns/${id}`),
+    enabled: isEditMode
+  });
+
+  useEffect(() => {
+    if (isEditMode && existingCampaign) {
+      setFormData({
+        name: existingCampaign.name,
+        subject: existingCampaign.subject,
+        templateId: existingCampaign.templateId,
+        listId: existingCampaign.listId,
+        dailyLimit: existingCampaign.dailyLimit
+      });
+    }
+  }, [isEditMode, existingCampaign]);
+
+  const saveMutation = useMutation({
+    mutationFn: (data: typeof formData) => {
+      if (isEditMode) {
+        return apiFetch<Campaign>(`/campaigns/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(data)
+        });
+      }
+      return apiFetch<Campaign>('/campaigns', {
+        method: 'POST',
+        body: JSON.stringify(data)
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['campaigns'] });
       navigate('/campaigns');
@@ -40,7 +69,7 @@ export const CampaignCreator: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    createMutation.mutate(formData);
+    saveMutation.mutate(formData);
   };
 
   return (
@@ -54,8 +83,8 @@ export const CampaignCreator: React.FC = () => {
 
       <div className="page-header">
         <div>
-          <h1 className="page-title">Create Campaign</h1>
-          <p className="text-muted">Set up your outreach parameters</p>
+          <h1 className="page-title">{isEditMode ? 'Edit Campaign' : 'Create Campaign'}</h1>
+          <p className="text-muted">{isEditMode ? 'Update your campaign details' : 'Set up your outreach parameters'}</p>
         </div>
       </div>
 
@@ -148,9 +177,9 @@ export const CampaignCreator: React.FC = () => {
               type="submit" 
               className="btn btn-primary" 
               style={{ padding: '0.875rem 2rem', fontSize: '1rem' }}
-              disabled={createMutation.isPending}
+              disabled={saveMutation.isPending}
             >
-              <Rocket size={20} /> {createMutation.isPending ? 'Launching...' : 'Launch Campaign'}
+              <Rocket size={20} /> {saveMutation.isPending ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Launch Campaign')}
             </button>
           </div>
         </form>

@@ -92,6 +92,7 @@ public class RecipientService {
                 .lastName(request.getLastName())
                 .company(request.getCompany())
                 .role(request.getRole())
+                .jobDescription(request.getJobDescription())
                 .techStack(request.getTechStack())
                 .customFields(request.getCustomFields())
                 .build();
@@ -104,6 +105,28 @@ public class RecipientService {
         }
 
         return mapToRecipientDto(recipient);
+    }
+
+    @Transactional
+    public RecipientDto updateRecipient(UUID id, CreateRecipientRequest request, User user) {
+        Recipient recipient = recipientRepository.findByIdAndOrganizationId(id, user.getOrganization().getId())
+                .orElseThrow(() -> new BusinessException("Recipient not found"));
+
+        if (!recipient.getEmail().equals(request.getEmail()) && 
+            recipientRepository.existsByOrganizationIdAndEmail(user.getOrganization().getId(), request.getEmail())) {
+            throw new BusinessException("Recipient with this email already exists in your organization.");
+        }
+
+        recipient.setEmail(request.getEmail());
+        recipient.setFirstName(request.getFirstName());
+        recipient.setLastName(request.getLastName());
+        recipient.setCompany(request.getCompany());
+        recipient.setRole(request.getRole());
+        recipient.setJobDescription(request.getJobDescription());
+        recipient.setTechStack(request.getTechStack());
+        recipient.setCustomFields(request.getCustomFields());
+
+        return mapToRecipientDto(recipientRepository.save(recipient));
     }
 
     @Transactional
@@ -138,6 +161,7 @@ public class RecipientService {
                 .lastName(recipient.getLastName())
                 .company(recipient.getCompany())
                 .role(recipient.getRole())
+                .jobDescription(recipient.getJobDescription())
                 .techStack(recipient.getTechStack())
                 .customFields(recipient.getCustomFields())
                 .createdAt(recipient.getCreatedAt())
